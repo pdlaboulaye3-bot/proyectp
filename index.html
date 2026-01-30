@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Municipal - Laboulaye</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- ===== PANTALLA PRINCIPAL ===== -->
+    <div class="pantalla-principal" id="pantalla-principal">
+        <div class="logo-container">
+            <div class="logo">
+                <i class="fas fa-landmark"></i>
+            </div>
+        </div>
+        <div class="titulo-principal">
+            <h1>Municipalidad de Laboulaye</h1>
+            <p>Córdoba, Argentina</p>
+        </div>
+        <div class="botones-grid">
+            <button class="boton-principal admin" onclick="mostrarAdmin()">
+                <i class="fas fa-cog"></i>
+                Administrador
+            </button>
+            <button class="boton-principal" onclick="mostrarVideo()">
+                <i class="fas fa-play-circle"></i>
+                Video Institucional
+            </button>
+            <button class="boton-principal" onclick="mostrarMapa()">
+                <i class="fas fa-map-marked-alt"></i>
+                Mapa Interactivo
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== SECCIÓN ADMINISTRADOR ===== -->
+    <div class="seccion" id="seccion-admin">
+        <div class="header-seccion">
+            <h2><i class="fas fa-cog"></i> Panel de Administración</h2>
+            <button class="boton-volver" onclick="volverInicio()">
+                <i class="fas fa-arrow-left"></i>
+                Volver
+            </button>
+        </div>
+
+        <div class="admin-container">
+            <!-- Estadísticas -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3 id="total-marcadores">0</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> Total de Marcadores</p>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <h3 id="total-videos">0</h3>
+                    <p><i class="fas fa-video"></i> Videos Configurados</p>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <h3 id="ultima-actualizacion">Hoy</h3>
+                    <p><i class="fas fa-calendar"></i> Última Actualización</p>
+                </div>
+            </div>
+
+            <!-- Gestión de Marcadores -->
+            <div class="seccion-admin">
+                <h3><i class="fas fa-map-marked-alt"></i> Gestión de Marcadores</h3>
+                
+                <div class="mensaje-exito" id="mensaje-exito">
+                    <i class="fas fa-check-circle"></i> <span id="texto-exito"></span>
+                </div>
+
+                <button class="boton-agregar" onclick="abrirModalAgregar()">
+                    <i class="fas fa-plus-circle"></i> Agregar Nuevo Marcador
+                </button>
+
+                <div class="tabla-container">
+                    <table class="tabla-marcadores">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Nombre del Lugar</th>
+                                <th>Coordenadas</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-body">
+                            <!-- Los datos se cargarán aquí -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Configuración de Video Institucional -->
+            <div class="seccion-admin">
+                <h3><i class="fas fa-video"></i> Video Institucional</h3>
+                
+                <div class="form-grupo">
+                    <label>ID del Video de YouTube</label>
+                    <input type="text" id="video-institucional" placeholder="dQw4w9WgXcQ">
+                    <span class="ayuda-texto">Solo el ID del video. Ejemplo: si la URL es youtube.com/watch?v=ABC123, el ID es ABC123</span>
+                </div>
+
+                <button class="boton-guardar" onclick="guardarVideoInstitucional()">
+                    <i class="fas fa-save"></i> Guardar Video
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SECCIÓN VIDEO ===== -->
+    <div class="seccion" id="seccion-video">
+        <div class="header-seccion">
+            <h2>Video Institucional</h2>
+            <button class="boton-volver" onclick="volverInicio()">
+                <i class="fas fa-arrow-left"></i>
+                Volver
+            </button>
+        </div>
+        <div class="video-container">
+            <div class="video-wrapper">
+                <iframe 
+                    id="iframe-video-principal"
+                    src="" 
+                    frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    allowfullscreen>
+                </iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SECCIÓN MAPA ===== -->
+    <div class="seccion" id="seccion-mapa">
+        <div class="header-seccion">
+            <h2>Mapa Interactivo de Laboulaye</h2>
+            <button class="boton-volver" onclick="volverInicio()">
+                <i class="fas fa-arrow-left"></i>
+                Volver
+            </button>
+        </div>
+        <div id="mapa"></div>
+    </div>
+
+    <!-- ===== MODAL FORMULARIO MARCADOR ===== -->
+    <div class="modal" id="modal-formulario">
+        <div class="modal-contenido">
+            <div class="modal-header">
+                <h3 id="modal-titulo"><i class="fas fa-map-marker-alt"></i> Agregar Marcador</h3>
+                <button class="cerrar-modal" onclick="cerrarModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form class="formulario" id="formulario-marcador">
+                    <div class="form-grupo">
+                        <label>Nombre del Lugar *</label>
+                        <input type="text" id="form-nombre" placeholder="Ej: Plaza Principal" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-grupo">
+                            <label>Latitud *</label>
+                            <input type="number" step="0.000001" id="form-latitud" placeholder="-34.1267" required>
+                            <span class="ayuda-texto">Busca en Google Maps y haz clic derecho para copiar coordenadas</span>
+                        </div>
+                        <div class="form-grupo">
+                            <label>Longitud *</label>
+                            <input type="number" step="0.000001" id="form-longitud" placeholder="-63.3833" required>
+                        </div>
+                    </div>
+
+                    <div class="form-grupo">
+                        <label>ID del Video de YouTube *</label>
+                        <input type="text" id="form-video" placeholder="dQw4w9WgXcQ" required>
+                        <span class="ayuda-texto">Solo el ID del video (lo que viene después de ?v= en la URL)</span>
+                    </div>
+
+                    <div class="form-grupo">
+                        <label>Información Detallada *</label>
+                        <textarea id="form-info" placeholder="Puedes usar HTML para formatear:
+<h3>Título</h3>
+<p>Párrafo de texto</p>
+<ul>
+  <li>Item 1</li>
+  <li>Item 2</li>
+</ul>
+<strong>Texto en negrita</strong>" required></textarea>
+                        <span class="ayuda-texto">Usa etiquetas HTML para dar formato al texto</span>
+                    </div>
+
+                    <div class="botones-formulario">
+                        <button type="button" class="boton-guardar" onclick="guardarMarcador()">
+                            <i class="fas fa-save"></i> Guardar
+                        </button>
+                        <button type="button" class="boton-cancelar" onclick="cerrarModal()">
+                            Cancelar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL VER DETALLES ===== -->
+    <div class="modal" id="modal-detalles">
+        <div class="modal-contenido">
+            <div class="modal-header">
+                <h3><i class="fas fa-info-circle"></i> Detalles del Marcador</h3>
+                <button class="cerrar-modal" onclick="cerrarModalDetalles()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="detalles-contenido"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL VIDEO ===== -->
+    <div class="modal" id="modal-video">
+        <div class="modal-contenido">
+            <div class="modal-header">
+                <h3 id="modal-video-titulo">Video</h3>
+                <button class="cerrar-modal" onclick="cerrarModalVideo()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="video-wrapper" id="modal-video-wrapper">
+                    <!-- El video se cargará aquí -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL INFORMACIÓN ===== -->
+    <div class="modal" id="modal-info">
+        <div class="modal-contenido">
+            <div class="modal-header">
+                <h3 id="modal-info-titulo">Información</h3>
+                <button class="cerrar-modal" onclick="cerrarModalInfo()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="info-texto" id="modal-info-contenido">
+                    <!-- La información se cargará aquí -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
